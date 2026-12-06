@@ -19,6 +19,7 @@ mod csky;
 mod hexagon;
 mod loongarch;
 mod m68k;
+mod microblaze;
 mod mips;
 mod mips64;
 mod msp430;
@@ -812,6 +813,13 @@ impl<'a, Ty> FnAbi<'a, Ty> {
             Arch::RiscV32 | Arch::RiscV64 => compute_abi::<riscv::RiscvCallConv, _, _>(cx, self),
             Arch::Wasm32 | Arch::Wasm64 => compute_abi::<wasm::WasmCallConv, _, _>(cx, self),
             Arch::Bpf => compute_abi::<bpf::BpfCallConv, _, _>(cx, self),
+            Arch::Other(name)
+                if &**name == "microblaze"
+                    && spec.pointer_width == 32
+                    && spec.endian == rustc_abi::Endian::Little =>
+            {
+                compute_abi::<microblaze::MicroBlazeCallConv, _, _>(cx, self)
+            }
             arch @ (Arch::SpirV | Arch::Other(_)) => {
                 panic!("no lowering implemented for {arch}")
             }
